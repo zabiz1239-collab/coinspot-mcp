@@ -15,6 +15,7 @@ dependencies = [
 
 [project.scripts]
 coinspot-mcp = "coinspot_mcp:main"
+coinspot-mcp-http = "coinspot_mcp.http:main"
 
 [project.urls]
 Homepage = "https://www.coinspot.com.au/v2/api"
