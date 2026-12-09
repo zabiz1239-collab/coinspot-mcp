@@ -1,0 +1,25 @@
+# Hetzner SG deployment. Separate project from KaizenTrader.
+# Host port comes from HOST_PORT in .env (see PORT_REGISTRY). Loopback only:
+# cloudflared on the host is the only way in.
+name: coinspot-mcp
+services:
+  coinspot-mcp:
+    build: .
+    image: coinspot-mcp:${IMAGE_TAG:-local}
+    container_name: coinspot-mcp
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      COINSPOT_ALLOW_TRADING: "false"
+      COINSPOT_ALLOW_WITHDRAWALS: "false"
+    ports:
+      - "127.0.0.1:${HOST_PORT:?set HOST_PORT in .env}:8000"
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    labels:
+      kaizenops.monitor: "true"
+      kaizenops.service: "coinspot-mcp"
+      kaizenops.health: "http://127.0.0.1:${HOST_PORT}/healthz"
