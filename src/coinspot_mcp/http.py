@@ -24,6 +24,17 @@ from coinspot_mcp.server import (
 
 FORBIDDEN_TOOL_NAMES = frozenset(TRADING_TOOL_NAMES + WITHDRAWAL_TOOL_NAMES)
 
+# Read-only tools that call CoinSpot's full-access API. They cannot trade, but
+# with a read-only key they only return errors, so this deployment hides them.
+FULL_ACCESS_ONLY_TOOL_NAMES = (
+    "quote_buy_now",
+    "quote_sell_now",
+    "quote_swap_now",
+    "get_coin_deposit_address",
+    "get_buy_now_coin_list",
+    "get_sell_now_coin_list",
+)
+
 
 def registered_tool_names() -> set[str]:
     return {tool.name for tool in mcp._tool_manager.list_tools()}  # noqa: SLF001
@@ -56,8 +67,15 @@ def _allowed_hosts() -> list[str]:
     return [h.strip() for h in raw.split(",") if h.strip()]
 
 
+def hide_full_access_only_tools() -> None:
+    for name in FULL_ACCESS_ONLY_TOOL_NAMES:
+        if name in registered_tool_names():
+            mcp.remove_tool(name)
+
+
 def main() -> None:
     assert_read_only()
+    hide_full_access_only_tools()
     hosts = _allowed_hosts()
     security = TransportSecuritySettings(
         enable_dns_rebinding_protection=bool(hosts),

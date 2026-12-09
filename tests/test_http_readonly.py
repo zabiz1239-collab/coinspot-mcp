@@ -24,3 +24,13 @@ def test_read_only_tool_list(monkeypatch):
     names = http.registered_tool_names()
     assert not names & http.FORBIDDEN_TOOL_NAMES
     assert {"get_latest_prices", "get_my_balances", "get_my_order_history"} <= names
+
+
+def test_full_access_only_tools_hidden(monkeypatch):
+    monkeypatch.delenv("COINSPOT_ALLOW_TRADING", raising=False)
+    monkeypatch.delenv("COINSPOT_ALLOW_WITHDRAWALS", raising=False)
+    manager = http.mcp._tool_manager  # noqa: SLF001
+    monkeypatch.setattr(manager, "_tools", dict(manager._tools))  # restored after test
+    http.assert_read_only()
+    http.hide_full_access_only_tools()
+    assert not http.registered_tool_names() & set(http.FULL_ACCESS_ONLY_TOOL_NAMES)
